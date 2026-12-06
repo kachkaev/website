@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import { dump, load } from "js-yaml";
-import { revalidateTag } from "next/cache";
+import { io, revalidateTag } from "next/cache";
 import type { z } from "zod";
 
 import { flickrProfileDefinition } from "./profile-infos/=flickr";
@@ -55,6 +55,11 @@ export const profileInfosCacheTag = "profile-infos";
 export async function readProfileInfo<Name extends ProfileName>(
   profileName: Name,
 ): Promise<ProfileInfo<Name> | undefined> {
+  // Profile infos live in DATA_DIR, which is only populated at runtime. Without this,
+  // `next build` would bake whatever it finds there (usually nothing) into the static shell.
+  // Inside a `use cache` scope, this resolves immediately.
+  await io();
+
   try {
     return indexableProfileDefinitionLookup[profileName].infoSchema.parse(
       load(

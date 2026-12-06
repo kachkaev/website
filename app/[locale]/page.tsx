@@ -122,15 +122,15 @@ async function PageContents() {
 }
 
 export default async function Page() {
-  // Profile infos live in DATA_DIR, which is only populated at runtime. Without this,
-  // `next build` would bake whatever it finds there (usually nothing) into the static shell.
+  // Keeps the cached contents out of `next build`, where DATA_DIR is empty.
+  // An io() call inside the cache scope does not do that, as it resolves immediately there.
   await io();
 
   return <PageContents />;
 }
 
 /**
- * The page is sent in one piece once its contents are ready, instead of streaming profile
+ * Allows the route to block until its contents are ready, instead of streaming profile
  * descriptions into placeholders. The height of a description depends on how its text wraps,
  * so a placeholder cannot reserve the right space for it.
  */
