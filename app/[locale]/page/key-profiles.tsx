@@ -1,13 +1,12 @@
-import { io } from "next/cache";
 import { useLocale, useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import * as React from "react";
+import type * as React from "react";
 
 import { cn } from "../shared/cn";
 import { ImageReveal } from "../shared/image-reveal";
 import { readProfileInfo } from "../shared/profile-infos";
 
-/** Preserves the height of a profile description while it is loading or missing */
+/** Preserves the height of a profile description when it is missing */
 const descriptionPlaceholder = <>&nbsp;</>;
 
 function KeyProfile({
@@ -26,12 +25,7 @@ function KeyProfile({
           {name}
         </a>
       </h2>
-      {/* Descriptions are based on profile infos, which are only available at runtime */}
-      <p className="mt-px mb-3 opacity-60">
-        <React.Suspense fallback={descriptionPlaceholder}>
-          {children}
-        </React.Suspense>
-      </p>
+      <p className="mt-px mb-3 opacity-60">{children}</p>
     </>
   );
 }
@@ -214,7 +208,7 @@ const photoStripClassName = cn(
   "relative -mt-2 h-[50px] overflow-hidden rounded-[5px] bg-gray-300 bg-clip-padding",
 );
 
-/** Preserves the height of the photo strip while it is loading */
+/** Preserves the height of the photo strip while its photos are loading */
 const photosLoadingPlaceholder = <div className={photoStripClassName} />;
 
 /** Preserves the height of the photo strip when photos are missing, but stays hidden */
@@ -223,15 +217,13 @@ const photosMissingPlaceholder = (
 );
 
 async function FlickrPhotos() {
-  // Photos are shuffled on each request, which requires a random seed
-  await io();
-
   const profileInfo = await readProfileInfo("flickr");
 
   if (!profileInfo || profileInfo.mostViewedPhotos.length === 0) {
     return photosMissingPlaceholder;
   }
 
+  // The order stays the same for as long as the page is cached
   const shuffledPhotos = shuffle(profileInfo.mostViewedPhotos);
 
   return (
