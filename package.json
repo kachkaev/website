@@ -26,7 +26,7 @@
   },
   "prettier": "@kachkaev/prettier-config",
   "dependencies": {
-    "playwright": "1.64.1"
+    "playwright": "1.65.2"
   },
   "devDependencies": {
     "@bprogress/core": "1.3.4",
@@ -41,7 +41,7 @@
     "@tsconfig/next": "2.0.7",
     "@tsconfig/node-ts": "23.6.5",
     "@tsconfig/strictest": "2.0.9",
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@typescript/native": "npm:typescript@7.0.2",
@@ -49,10 +49,10 @@
     "eslint": "10.16.0",
     "husky": "9.1.7",
     "js-yaml": "5.5.0",
-    "knip": "6.49.0",
+    "knip": "6.52.0",
     "lint-staged": "17.6.3",
     "markdownlint-cli": "0.50.1",
-    "next": "16.4.6",
+    "next": "16.5.0",
     "next-intl": "4.16.3",
     "npm-run-all2": "9.1.0",
     "postcss": "8.5.34",
@@ -65,11 +65,11 @@
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "zod": "4.6.7"
   },
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.26.0",
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "24.22.1",
+      "version": "24.23.0",
       "onFail": "download"
     }
   },
