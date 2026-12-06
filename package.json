@@ -41,7 +41,7 @@
     "@tsconfig/next": "2.0.7",
     "@tsconfig/node-ts": "23.6.5",
     "@tsconfig/strictest": "2.0.9",
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@typescript/native": "npm:typescript@7.0.2",
@@ -69,7 +69,7 @@
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "24.23.0",
+      "version": "26.14.0",
       "onFail": "download"
     }
   },
