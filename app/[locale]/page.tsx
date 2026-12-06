@@ -1,24 +1,31 @@
 import type { Metadata } from "next";
+import { cacheLife, cacheTag, io } from "next/cache";
 import { getImageProps } from "next/image";
-import { useLocale, useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import photo from "../../public/images/alexander_kachkaev.jpg";
 import { KeyProfiles } from "./page/key-profiles";
 import { cn } from "./shared/cn";
 import { ImageReveal } from "./shared/image-reveal";
 import { Mailto } from "./shared/mailto";
+import { profileInfosCacheTag } from "./shared/profile-infos";
 
 const photoClassName = cn(
-  "inline-block size-[100px] overflow-hidden rounded-[5px] bg-gray-300 text-gray-300",
+  "block size-[100px] overflow-hidden rounded-[5px] bg-gray-300 text-gray-300",
 );
 
 /** Preserves the size of the photo while it is loading */
 const photoPlaceholder = <div className={photoClassName} />;
 
-export default function Page() {
-  const locale = useLocale();
-  const t = useTranslations("index");
+async function PageContents() {
+  "use cache";
+  // Updating a profile info expires the tag, while the short lifetime
+  // covers files in DATA_DIR that are edited by hand
+  cacheLife("minutes");
+  cacheTag(profileInfosCacheTag);
+
+  const locale = await getLocale();
+  const t = await getTranslations("index");
 
   const { props: photoProps } = getImageProps({
     className: photoClassName,
@@ -113,6 +120,21 @@ export default function Page() {
     </>
   );
 }
+
+export default async function Page() {
+  // Keeps the cached contents out of `next build`, where DATA_DIR is empty.
+  // An io() call inside the cache scope does not do that, as it resolves immediately there.
+  await io();
+
+  return <PageContents />;
+}
+
+/**
+ * Allows the route to block until its contents are ready, instead of streaming profile
+ * descriptions into placeholders. The height of a description depends on how its text wraps,
+ * so a placeholder cannot reserve the right space for it.
+ */
+export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("index");

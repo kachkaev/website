@@ -120,8 +120,8 @@ Once you have saved `.env.local` and have restarted the dev server (`pnpm dev`),
 If a request is successful, the app will create or update a corresponding file named `data/profile-infos/[profile-name].yaml`.
 The contents of this file are then used to render profile info on the home page.
 
-Because profile infos rarely change, they are read via [`use cache`](https://nextjs.org/docs/app/api-reference/directives/use-cache) and are kept in memory until an update endpoint rewrites them.
-This means that manual edits to `data/profile-infos/*.yaml` only show up after a server restart.
+Because profile infos rarely change, the home page is cached as a whole via [`use cache`](https://nextjs.org/docs/app/api-reference/directives/use-cache).
+The page is refreshed in the background about a minute after it was rendered, or once an update endpoint rewrites a profile info, so manual edits to `data/profile-infos/*.yaml` show up shortly without a server restart.
 
 The list of available profiles can be found in [`app/[locale]/shared/profile-infos/`](app/[locale]/shared/profile-infos/), where each `=[profile-name].ts` file defines the shape of a profile info and how to fetch it.
 Note that updating Flickr profile requires API authentication, so requests to `/update-profiles/flickr?123` will fail without valid values for `FLICKR_USER_ID` and `FLICKR_API_KEY` inside `.env.local`.
