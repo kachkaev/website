@@ -48,7 +48,7 @@
     "cspell": "10.7.0",
     "eslint": "10.17.0",
     "husky": "9.1.7",
-    "js-yaml": "5.6.0",
+    "js-yaml": "5.6.1",
     "knip": "6.56.2",
     "lint-staged": "17.7.0",
     "markdownlint-cli": "0.50.1",
