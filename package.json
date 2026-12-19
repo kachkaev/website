@@ -44,7 +44,7 @@
     "@types/node": "26.6.11",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@typescript/native": "npm:typescript@7.0.2",
+    "@typescript/native": "npm:typescript@7.1.2",
     "cspell": "10.7.0",
     "eslint": "10.17.0",
     "husky": "9.1.7",
