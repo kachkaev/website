@@ -114,6 +114,7 @@ export function LocaleSwitcherInner({
           localStorage.getItem(localeHighlightLocalStorageKey) ?? "0",
         );
         if (highlightHiddenUntil > Date.now()) {
+          // Extending the period, so that regular visitors do not see the highlight again
           stopHighlightingLocaleForSomeTime();
         } else {
           // eslint-disable-next-line @eslint-react/set-state-in-effect, react-hooks/set-state-in-effect -- intended use (setting state based on navigator API data)

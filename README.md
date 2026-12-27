@@ -52,20 +52,17 @@ Because `/update-profiles/*` endpoints are public, a security token is introduce
 
 ### Getting started
 
-1.  Open a command line and ensure you have [git](https://git-scm.com), [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io) installed:
+1.  Open a command line and ensure you have [git](https://git-scm.com) and [pnpm](https://pnpm.io) installed:
 
     ```sh
     git --version
     ## ≥ 2.30.0
     
-    node --version
-    ## ≥ 24.19.0
-    
     pnpm --version
     ## ≥ 12.0.0
     ```
 
-    The expected Node.js version is recorded in [`devEngines.runtime`](package.json) in `package.json`, so pnpm downloads and uses it automatically once you have cloned the repo.
+    The expected [Node.js](https://nodejs.org) version is recorded in [`devEngines.runtime`](package.json) in `package.json`, so pnpm downloads and uses it automatically once you have cloned the repo.
 
 1.  Clone the repo from GitHub:
 
@@ -120,11 +117,27 @@ Once you have saved `.env.local` and have restarted the dev server (`pnpm dev`),
 If a request is successful, the app will create or update a corresponding file named `data/profile-infos/[profile-name].yaml`.
 The contents of this file are then used to render profile info on the home page.
 
+Some profiles are scraped with a browser, which needs to be installed first (and again after Playwright is updated):
+
+```sh
+pnpm playwright install --only-shell chromium
+```
+
+If scraping fails after the browser has started, a [Playwright trace](https://playwright.dev/docs/trace-viewer) is saved to `data/profile-infos/update-errors/`.
+
 Because profile infos rarely change, the home page is cached as a whole via [`use cache`](https://nextjs.org/docs/app/api-reference/directives/use-cache).
-The page is refreshed in the background about a minute after it was rendered, or once an update endpoint rewrites a profile info, so manual edits to `data/profile-infos/*.yaml` show up shortly without a server restart.
+When an update endpoint rewrites a profile info, the next visit still gets the old page while a new one is being rendered, so you may need to reload it twice.
+Manual edits to `data/profile-infos/*.yaml` do not require a server restart either, but they are only picked up once the cached page is more than a minute old.
 
 The list of available profiles can be found in [`app/[locale]/shared/profile-infos/`](app/[locale]/shared/profile-infos/), where each `=[profile-name].ts` file defines the shape of a profile info and how to fetch it.
 Note that updating Flickr profile requires API authentication, so requests to `/update-profiles/flickr?123` will fail without valid values for `FLICKR_USER_ID` and `FLICKR_API_KEY` inside `.env.local`.
+
+To add a new profile:
+
+1.  Define it in a new `=[profile-name].ts` file and register it in [`profile-infos.ts`](app/[locale]/shared/profile-infos.ts).
+1.  Render it in [`key-profiles.tsx`](app/[locale]/page/key-profiles.tsx) and add its texts to all files in [`messages/`](messages/).
+1.  Schedule its updates in [`k8s/cron-jobs.yaml`](k8s/cron-jobs.yaml) and apply this file after deploying the app.
+    Nothing checks this step, so a profile without a cron job is only updated by hand.
 
 ### Playing with i18n
 
@@ -133,7 +146,8 @@ Translated messages live in [`messages/`](messages/).
 
 By default, requests to [localhost:3000](http://localhost:3000) map to the `en` locale and requests to [ru.localhost:3000](http://ru.localhost:3000) map to the `ru` locale.
 You can change this by setting `BASE_URL_RU` and `BASE_URL_EN` in `.env.local`.
-For example, if you add `BASE_URL_RU=http://localhost:3000`, requests to [localhost:3000](http://localhost:3000) will be mapped to the `ru` locale.
+For example, if you add `BASE_URL_RU=http://localhost:3000` and `BASE_URL_EN=http://en.localhost:3000`, requests to [localhost:3000](http://localhost:3000) will be mapped to the `ru` locale.
+The hosts must differ, because the locale is determined by the host.
 Just like with any other changes in `.env.local`, you will need to restart the dev server (`pnpm dev`) for the new values to be read.
 
 Note that `localhost` subdomains [need to be configured on your machine](https://stackoverflow.com/q/19016553/1818285) to become resolvable.
@@ -153,6 +167,7 @@ Some linters provide autofixes, which can be applied with `pnpm fix:<linter-name
 
 All linters are executed as part of the CI pipeline ([`.github/workflows/ci.yaml`](.github/workflows/ci.yaml)).
 They run for pull requests as well as pushes to the `main` branch.
+The pipeline also runs `pnpm build` to make sure that the app can be built.
 
 On top of that, a [Husky](https://typicode.github.io/husky/) pre-commit hook runs [lint-staged](https://github.com/lint-staged/lint-staged), which formats staged files with Prettier.
 Other Husky hooks run `pnpm install` after `git checkout`, `git merge` and `git rebase`, which keeps `node_modules` in sync with `pnpm-lock.yaml`.
@@ -196,6 +211,7 @@ docker run \
 ```
 
 The ‘official’ website image is created from GitHub Actions ([`.github/workflows/generate-docker-image.yaml`](.github/workflows/generate-docker-image.yaml)) and is hosted on GitHub ([github.com/kachkaev/website/pkgs/container/website](https://github.com/kachkaev/website/pkgs/container/website)).
+The workflow is started manually, so merging to `main` does not release anything on its own.
 
 ### Kubernetes (K8s)
 
@@ -257,7 +273,7 @@ Now that we have a namespace, a PVC and the secrets, we can deploy the app itsel
 kubectl apply -f k8s/app.yaml
 ```
 
-To manually update the app deployment, this commands can be used:
+Once there is an image for the current commit, these commands can be used to manually update the app deployment:
 
 ```sh
 NEW_IMAGE_TAG=$(git rev-parse --short HEAD)

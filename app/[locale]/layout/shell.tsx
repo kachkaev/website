@@ -16,6 +16,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <html lang={locale}>
+      {/* The locale class name is used by description-on-index-page in styles.css */}
       <body
         className={`relative flex size-full flex-col overflow-y-scroll px-5 pt-4 ${locale}`}
       >
