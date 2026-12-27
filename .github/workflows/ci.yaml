@@ -10,7 +10,7 @@ on:
 
 jobs:
   lint:
-    name: Lint
+    name: Lint # Required by the ruleset for the main branch, so renaming the job blocks merging
     runs-on: ubuntu-26.04
     steps:
       - name: Check out repository
@@ -103,3 +103,7 @@ jobs:
             echo 'ℹ️ ℹ️ ℹ️'
             exit 1
           fi
+
+      - name: Run pnpm build
+        if: ${{ success() || failure() }}
+        run: pnpm build
