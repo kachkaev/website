@@ -20,7 +20,6 @@ malloc
 nextjs
 openaccess
 osm
-PHPSESSID
 pkgs
 redirs
 sed
