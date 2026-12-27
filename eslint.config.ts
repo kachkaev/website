@@ -10,8 +10,8 @@ export default defineConfig([
     files: ["**/*.{ts,tsx}"],
     rules: {
       "unicorn/consistent-boolean-name": "off", // Flags exported names that follow external conventions, such as `instant` in global-not-found.tsx.
-      "unicorn/max-nested-calls": "off",
-      "unicorn/single-line-block-comment-style": "off", // Single-line `/** … */` doc comments are the norm here; rewriting them into three-line blocks is churn without benefit. // Data-shaping pipelines in route handlers nest calls deeply by nature.
+      "unicorn/max-nested-calls": "off", // Data-shaping pipelines in route handlers nest calls deeply by nature.
+      "unicorn/single-line-block-comment-style": "off", // Single-line `/** … */` doc comments are the norm here; rewriting them into three-line blocks is churn without benefit.
     },
   },
 

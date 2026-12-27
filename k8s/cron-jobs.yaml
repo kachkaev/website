@@ -1,3 +1,5 @@
+## There is one job per profile listed in app/[locale]/shared/profile-infos.ts.
+## Jobs only differ in name, schedule and PROFILE_NAME, so other changes should be made to all of them.
 ---
 kind: CronJob
 apiVersion: batch/v1
