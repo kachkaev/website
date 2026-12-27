@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { extractDataFromWebPage } from "./shared/extract-data-from-web-page";
+import { parseCount } from "./shared/parse-count";
 import type { ProfileDefinition } from "./shared/types";
 
 const infoSchema = z.object({ paperCount: z.number() });
@@ -16,18 +17,11 @@ export const openaccessProfileDefinition = {
           { waitUntil: "domcontentloaded" },
         );
 
-        const rawPaperCount = await page
+        const paperCountText = await page
           .locator(".ep_view_blurb strong")
           .textContent();
-        const paperCount = Number.parseInt(rawPaperCount ?? "");
 
-        if (!paperCount) {
-          throw new Error(
-            `Failed to extract paper count (${rawPaperCount} unexpected)`,
-          );
-        }
-
-        return { paperCount };
+        return { paperCount: parseCount(paperCountText) };
       },
     }),
 } satisfies ProfileDefinition<typeof infoSchema>;

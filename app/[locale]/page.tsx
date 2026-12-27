@@ -19,8 +19,8 @@ const photoPlaceholder = <div className={photoClassName} />;
 
 async function PageContents() {
   "use cache";
-  // Updating a profile info expires the tag, while the short lifetime
-  // covers files in DATA_DIR that are edited by hand
+  // Updating a profile info marks the tag as stale, so the next visit still gets the old page
+  // while a new one is rendered. The short lifetime covers files that are edited by hand.
   cacheLife("minutes");
   cacheTag(profileInfosCacheTag);
 

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { extractDataFromWebPage } from "./extract-data-from-web-page";
+import { parseCount } from "./parse-count";
 import type { ProfileDefinition } from "./types";
 
 const infoSchema = z.object({ tweetCount: z.number() });
@@ -17,16 +18,9 @@ export function generateTwitterProfileDefinition(
           await page.goto(`https://twitter.com/${twitterAccountId}`, {
             waitUntil: "domcontentloaded",
           });
-          const rawTweetCount = await page.locator("h2+div").textContent();
-          const tweetCount = Number.parseInt(rawTweetCount ?? "");
+          const tweetCountText = await page.locator("h2+div").textContent();
 
-          if (!tweetCount) {
-            throw new Error(
-              `Failed to extract tweet count (${rawTweetCount} unexpected)`,
-            );
-          }
-
-          return { tweetCount };
+          return { tweetCount: parseCount(tweetCountText) };
         },
       }),
   };

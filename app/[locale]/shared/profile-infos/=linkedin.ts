@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { extractDataFromWebPage } from "./shared/extract-data-from-web-page";
+import { parseCount } from "./shared/parse-count";
 import type { ProfileDefinition } from "./shared/types";
 
 const infoSchema = z.object({ connectionCount: z.number() });
@@ -15,18 +16,11 @@ export const linkedinProfileDefinition = {
           waitUntil: "domcontentloaded",
         });
 
-        const rawConnectionCount = await page
+        const connectionCountText = await page
           .locator(".top-card__subline-item:last-child")
           .textContent();
-        const connectionCount = Number.parseInt(rawConnectionCount ?? "");
 
-        if (!connectionCount) {
-          throw new Error(
-            `Failed to extract connection count (${rawConnectionCount} unexpected)`,
-          );
-        }
-
-        return { connectionCount };
+        return { connectionCount: parseCount(connectionCountText) };
       },
     }),
 } satisfies ProfileDefinition<typeof infoSchema>;

@@ -49,7 +49,7 @@ const profileInfosUpdateErrorsDirPath = path.resolve(
   "update-errors",
 );
 
-/** Expires whatever is rendered from profile infos once any of them is updated */
+/** Marks whatever is rendered from profile infos as stale once any of them is updated */
 export const profileInfosCacheTag = "profile-infos";
 
 export async function readProfileInfo<Name extends ProfileName>(
@@ -69,8 +69,16 @@ export async function readProfileInfo<Name extends ProfileName>(
         ),
       ),
     );
-  } catch {
-    // A profile info is missing until its first update and can go stale after a schema change
+  } catch (error: unknown) {
+    // A profile info is missing until its first update, which is fine. Other errors
+    // (e.g. a file that was saved before a schema change) persist until the next update.
+    const fileIsMissing =
+      error instanceof Error && "code" in error && error.code === "ENOENT";
+    if (!fileIsMissing) {
+      // eslint-disable-next-line no-console -- the page only shows an empty description, so this is the only clue
+      console.error(`Failed to read profile info for ${profileName}`, error);
+    }
+
     return undefined;
   }
 }
@@ -93,10 +101,16 @@ function generateUpdateProfileErrorPathPrefix(
 export async function updateProfileInfo<Name extends ProfileName>(
   profileName: Name,
 ): Promise<ProfileInfo<Name>> {
-  const { generateInfo } = indexableProfileDefinitionLookup[profileName];
-  const profileInfo = await generateInfo({
-    errorPathPrefix: generateUpdateProfileErrorPathPrefix(profileName),
-  });
+  const { generateInfo, infoSchema } =
+    indexableProfileDefinitionLookup[profileName];
+
+  // Parsing catches what types cannot (e.g. NaN), so that a file that is known to be good
+  // is never replaced with a file that readProfileInfo() would reject
+  const profileInfo = infoSchema.parse(
+    await generateInfo({
+      errorPathPrefix: generateUpdateProfileErrorPathPrefix(profileName),
+    }),
+  );
 
   await fs.mkdir(profileInfosDirPath, { recursive: true });
   await fs.writeFile(
