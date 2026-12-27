@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
 import * as rootParams from "next/root-params";
-import { hasLocale } from "next-intl";
+import { hasLocale, type Locale, type Messages } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
 
 import { getLocaleByHost } from "./locale-by-host";
 import { routing } from "./routing";
 
-const messagesByLocale = {
+// `Messages` is derived from en.json (see global.d.ts). Without this annotation, messages that
+// are missing in other locales would only be noticed at runtime.
+const messagesByLocale: Record<Locale, () => Promise<{ default: Messages }>> = {
   en: () => import("../messages/en.json"),
   ru: () => import("../messages/ru.json"),
 };
