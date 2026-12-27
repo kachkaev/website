@@ -12,15 +12,11 @@ const nextConfig: NextConfig = {
     // app/not-found.tsx could be composed with. Without this flag, Next.js wraps not-found.tsx
     // into a built-in `<html><body>` layout, which conflicts with the document rendered by Shell.
     globalNotFound: true,
-
-    // `typescript` resolves to `@typescript/typescript6`, which ships no `tsc`
-    // binary, so Next.js has to use the TypeScript API instead of the CLI
-    useTypeScriptCli: false,
   },
 
   output: "standalone",
   reactStrictMode: true,
-  typescript: { ignoreBuildErrors: true },
+  typescript: { ignoreBuildErrors: true }, // Types are checked by `pnpm lint:tsc`
 
   redirects: () => [
     {
