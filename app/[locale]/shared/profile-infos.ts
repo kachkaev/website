@@ -27,7 +27,7 @@ const profileDefinitionLookup = {
 
 type ProfileName = keyof typeof profileDefinitionLookup;
 
-type ProfileInfo<Name extends ProfileName> = z.output<
+export type ProfileInfo<Name extends ProfileName> = z.output<
   (typeof profileDefinitionLookup)[Name]["infoSchema"]
 >;
 

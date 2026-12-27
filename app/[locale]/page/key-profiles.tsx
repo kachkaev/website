@@ -1,22 +1,19 @@
-import { useLocale, useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import type * as React from "react";
 
 import { cn } from "../shared/cn";
 import { ImageReveal } from "../shared/image-reveal";
-import { readProfileInfo } from "../shared/profile-infos";
-
-/** Preserves the height of a profile description when it is missing */
-const descriptionPlaceholder = <>&nbsp;</>;
+import { type ProfileInfo, readProfileInfo } from "../shared/profile-infos";
 
 function KeyProfile({
   name,
   url,
-  children,
+  description,
 }: {
   name: string;
   url: string;
-  children: React.ReactNode;
+  /** Undefined when the profile info is missing or unreadable */
+  description: React.ReactNode;
 }) {
   return (
     <>
@@ -25,183 +22,131 @@ function KeyProfile({
           {name}
         </a>
       </h2>
-      <p className="mt-px mb-3 opacity-60">{children}</p>
+      <p className="mt-px mb-3 opacity-60">
+        {/* A non-breaking space preserves the height of a missing description */}
+        {description ?? <>&nbsp;</>}
+      </p>
     </>
   );
 }
 
-async function OpenaccessDescription() {
+async function Openaccess() {
   const t = await getTranslations("index");
   const profileInfo = await readProfileInfo("openaccess");
-
-  if (!profileInfo) {
-    return descriptionPlaceholder;
-  }
-
-  return t.rich("profiles.openaccess.description", {
-    paperCount: profileInfo.paperCount,
-    thesis: (chunks) => (
-      <a href="https://openaccess.city.ac.uk/12460/">{chunks}</a>
-    ),
-  });
-}
-
-function Openaccess() {
-  const t = useTranslations("index");
 
   return (
     <KeyProfile
       name={t("profiles.openaccess.name")}
       url="https://openaccess.city.ac.uk/view/creators/Kachkaev=3AA=2E=3A=3A.html"
-    >
-      <OpenaccessDescription />
-    </KeyProfile>
+      description={
+        profileInfo &&
+        t.rich("profiles.openaccess.description", {
+          paperCount: profileInfo.paperCount,
+          thesis: (chunks) => (
+            <a href="https://openaccess.city.ac.uk/12460/">{chunks}</a>
+          ),
+        })
+      }
+    />
   );
 }
 
-async function LinkedInDescription() {
+async function LinkedIn() {
   const t = await getTranslations("index");
   const profileInfo = await readProfileInfo("linkedin");
-
-  if (!profileInfo) {
-    return descriptionPlaceholder;
-  }
-
-  return t("profiles.linkedin.description", {
-    connectionCount: profileInfo.connectionCount,
-  });
-}
-
-function LinkedIn() {
-  const t = useTranslations("index");
 
   return (
     <KeyProfile
       name={t("profiles.linkedin.name")}
       url="https://www.linkedin.com/in/kachkaev/"
-    >
-      <LinkedInDescription />
-    </KeyProfile>
+      description={
+        profileInfo &&
+        t("profiles.linkedin.description", {
+          connectionCount: profileInfo.connectionCount,
+        })
+      }
+    />
   );
 }
 
-async function GitHubDescription() {
+async function GitHub() {
   const t = await getTranslations("index");
   const profileInfo = await readProfileInfo("github");
-
-  if (!profileInfo) {
-    return descriptionPlaceholder;
-  }
-
-  return t.rich("profiles.github.description", {
-    repoCount: profileInfo.repoCount,
-    website: (chunks) => (
-      <a href="https://github.com/kachkaev/website">{chunks}</a>
-    ),
-  });
-}
-
-function GitHub() {
-  const t = useTranslations("index");
 
   return (
     <KeyProfile
       name={t("profiles.github.name")}
       url="https://github.com/kachkaev"
-    >
-      <GitHubDescription />
-    </KeyProfile>
+      description={
+        profileInfo &&
+        t.rich("profiles.github.description", {
+          repoCount: profileInfo.repoCount,
+          website: (chunks) => (
+            <a href="https://github.com/kachkaev/website">{chunks}</a>
+          ),
+        })
+      }
+    />
   );
 }
 
-async function OsmDescription() {
+async function Osm() {
   const t = await getTranslations("index");
   const profileInfo = await readProfileInfo("osm");
-
-  if (!profileInfo) {
-    return descriptionPlaceholder;
-  }
-
-  return t.rich("profiles.osm.description", {
-    changesetCount: profileInfo.changesetCount,
-    gpsTraceCount: profileInfo.gpsTraceCount,
-    hdyc: (chunks) => (
-      <a href="https://yosmhm.neis-one.org/?u=Kachkaev&zoom=3&lat=50&lon=20&layers=B00TTF">
-        {chunks}
-      </a>
-    ),
-  });
-}
-
-function Osm() {
-  const t = useTranslations("index");
 
   return (
     <KeyProfile
       name={t("profiles.osm.name")}
       url="https://www.openstreetmap.org/user/Kachkaev"
-    >
-      <OsmDescription />
-    </KeyProfile>
+      description={
+        profileInfo &&
+        t.rich("profiles.osm.description", {
+          changesetCount: profileInfo.changesetCount,
+          gpsTraceCount: profileInfo.gpsTraceCount,
+          hdyc: (chunks) => (
+            <a href="https://yosmhm.neis-one.org/?u=Kachkaev&zoom=3&lat=50&lon=20&layers=B00TTF">
+              {chunks}
+            </a>
+          ),
+        })
+      }
+    />
   );
 }
 
-const twitterUrlEn = "https://twitter.com/kachkaev";
-const twitterUrlRu = "https://twitter.com/kachkaev_ru";
-
-async function TwitterDescription() {
+async function Twitter() {
   const locale = await getLocale();
   const t = await getTranslations("index");
 
-  const profileInfoEn = await readProfileInfo("twitter-en");
-  const profileInfoRu = await readProfileInfo("twitter-ru");
-
-  const inEn = locale === "en";
-  const profileInfo = inEn ? profileInfoEn : profileInfoRu;
-  const otherProfileInfo = inEn ? profileInfoRu : profileInfoEn;
-
-  if (!profileInfo || !otherProfileInfo) {
-    return descriptionPlaceholder;
-  }
-
-  return t.rich("profiles.twitter.description", {
-    tweetCount: profileInfo.tweetCount,
-    otherTweetCount: otherProfileInfo.tweetCount,
-    other: (chunks) => (
-      <a href={inEn ? twitterUrlRu : twitterUrlEn}>{chunks}</a>
-    ),
-  });
-}
-
-function Twitter() {
-  const locale = useLocale();
-  const t = useTranslations("index");
+  const en = {
+    url: "https://twitter.com/kachkaev",
+    profileInfo: await readProfileInfo("twitter-en"),
+  };
+  const ru = {
+    url: "https://twitter.com/kachkaev_ru",
+    profileInfo: await readProfileInfo("twitter-ru"),
+  };
+  const [main, other] = locale === "en" ? [en, ru] : [ru, en];
 
   return (
     <KeyProfile
       name={t("profiles.twitter.name")}
-      url={locale === "en" ? twitterUrlEn : twitterUrlRu}
-    >
-      <TwitterDescription />
-    </KeyProfile>
+      url={main.url}
+      description={
+        main.profileInfo &&
+        other.profileInfo &&
+        t.rich("profiles.twitter.description", {
+          tweetCount: main.profileInfo.tweetCount,
+          otherTweetCount: other.profileInfo.tweetCount,
+          other: (chunks) => <a href={other.url}>{chunks}</a>,
+        })
+      }
+    />
   );
 }
 
 function shuffle<T>(array: readonly T[]): T[] {
   return array.toSorted(() => Math.random() - 0.5);
-}
-
-async function FlickrDescription() {
-  const t = await getTranslations("index");
-  const profileInfo = await readProfileInfo("flickr");
-
-  if (!profileInfo) {
-    return descriptionPlaceholder;
-  }
-
-  return t("profiles.flickr.description", {
-    photoCount: profileInfo.photoCount,
-  });
 }
 
 const photoStripClassName = cn(
@@ -216,15 +161,17 @@ const photosMissingPlaceholder = (
   <div className={cn(photoStripClassName, "invisible")} />
 );
 
-async function FlickrPhotos() {
-  const profileInfo = await readProfileInfo("flickr");
-
-  if (!profileInfo || profileInfo.mostViewedPhotos.length === 0) {
+function FlickrPhotos({
+  photos,
+}: {
+  photos: ProfileInfo<"flickr">["mostViewedPhotos"];
+}) {
+  if (photos.length === 0) {
     return photosMissingPlaceholder;
   }
 
   // The order stays the same for as long as the page is cached
-  const shuffledPhotos = shuffle(profileInfo.mostViewedPhotos);
+  const shuffledPhotos = shuffle(photos);
 
   return (
     <div className={photoStripClassName}>
@@ -251,19 +198,24 @@ async function FlickrPhotos() {
   );
 }
 
-function Flickr() {
-  const t = useTranslations("index");
+async function Flickr() {
+  const t = await getTranslations("index");
+  const profileInfo = await readProfileInfo("flickr");
 
   return (
     <>
       <KeyProfile
         name={t("profiles.flickr.name")}
         url="https://www.flickr.com/people/kachkaev"
-      >
-        <FlickrDescription />
-      </KeyProfile>
+        description={
+          profileInfo &&
+          t("profiles.flickr.description", {
+            photoCount: profileInfo.photoCount,
+          })
+        }
+      />
       <ImageReveal fallback={photosLoadingPlaceholder}>
-        <FlickrPhotos />
+        <FlickrPhotos photos={profileInfo?.mostViewedPhotos ?? []} />
       </ImageReveal>
     </>
   );
